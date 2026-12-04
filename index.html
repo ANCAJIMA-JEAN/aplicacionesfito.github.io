@@ -30,7 +30,7 @@ table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(-
 #side.open{transform:none}#side label{display:block;margin:8px 0 2px;font-size:12px;color:#556}#side input,#side select{width:100%}
 #st{position:fixed;left:210px;bottom:8px;font-size:12px;padding:3px 10px;border-radius:12px;background:#fff;border:1px solid var(--bd);display:none;z-index:9}body.ro .h{display:none}.gw{overflow-x:auto;background:#fff;border:1px solid var(--bd);border-radius:12px;margin-bottom:10px}.g2{display:grid;grid-template-columns:190px 1fr;border-top:1px solid var(--bd)}
 .g2.gh{background:#e8f0e8;font-weight:600;border-top:0}.ra{position:relative}.gc{display:grid}.gc.bg{position:absolute;inset:0}.gc i{border-right:1px solid #e8ece8}.gc i.wk,.gc .wk{border-right:2px solid #b0bec5}.gc i.td{background:#fffde7}
-h3.sec{margin:14px 0 6px}
+h3.sec{margin:14px 0 6px}[hidden]{display:none!important}.tpm{position:absolute;top:100%;left:0;background:#fff;border:1px solid var(--bd);border-radius:10px;box-shadow:0 4px 14px #0003;padding:8px 12px;z-index:20;min-width:210px}.tpm label{display:block;padding:3px 0;white-space:nowrap;cursor:pointer}.tpm div{margin-top:6px}
 #modal{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:50;padding:12px}#modal.open{display:flex}
 #mw{position:relative;background:#fff;border-radius:14px;width:min(880px,96vw);max-height:92vh;overflow:auto;padding:18px 20px}#mb label{display:block;margin:8px 0 2px;font-size:12px;color:#556}#mb input,#mb select{width:100%}
 .mg{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:2px 12px}.pc{border:1px solid var(--bd);border-radius:10px;margin:8px 0;padding:8px 12px;background:#fafcfa}.pc summary{cursor:pointer}.pcb{padding-top:6px}.x{position:absolute;top:8px;right:10px;border:0;background:#eee;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer}#sb h3{margin-top:4px;padding-right:36px}.res{background:#e8f5e9;border-radius:8px;padding:8px;margin-top:8px}
@@ -60,12 +60,13 @@ function sv(a,p){if(!hasAPI||S.ro)return;a=MAPA[a]||a;if(a=='guardarItems')p=[p.
  Q=Q.then(()=>call(a,p)).then(r=>{if(!r.ok)throw new Error(r.error)}).then(()=>{pend--;if(!pend)status('Guardado ✓')},e=>{pend--;status('Error al guardar: '+e.message,1)})}
 /* ===== Datos de ejemplo ===== */
 const [Y0,W0]=isoWeek(new Date());
-const S={y:Y0,w:W0,tab:'gantt',cap:200,mojDef:1000,f:'PROG',tp:'TODAS',gs:4,fs:'TODOS',ex:[],pk:[],progs:'FITO,HERBICIDA,AZUFRADO,OIDIUM,PODA',
+const S={y:Y0,w:W0,tab:'gantt',cap:200,mojDef:1000,f:'PROG',tp:'TODAS',gs:4,fs:'TODOS',ex:[],pk:[],acts:[],tpSel:[],tpo:false,
  sec:[['O1E1','Olmos 1 - Equipo 1','Olmos 1',10],['O1E2','Olmos 1 - Equipo 2','Olmos 1',12],['O2E1','Olmos 2 - Equipo 1','Olmos 2',8],
       ['O2E2','Olmos 2 - Equipo 2','Olmos 2',9],['O3E1','Olmos 3 - Equipo 1','Olmos 3',11],['O3E2','Olmos 3 - Equipo 2','Olmos 3',7],['JV','Jardín Varietal','Jardín Varietal',2]]
   .map(a=>({id:a[0],nombre:a[1],fundo:a[2],ha:a[3],act:true})),
  prod:[],
  it:[],hist:[]};
+try{S.tpSel=JSON.parse(localStorage.getItem('gfTp'))||[]}catch(e){}
 const M0=monday(S.y,S.w);
 const MK=(n,o,um,c1,c2,h1,h2,pr,color)=>fin({id:uid(),nombre:n,obj:o,ia:'',tipo:'Fitosanitario',reg:'',um,pc:'',rg:'',rv:'',cmin:c1,cmax:c2,hmin:h1,hmax:h2,mj:'',pr,color});
 [['CAP Ajo','Thrips tabaci','L',1,1,'','',12,'#43a047'],['Fitoplasus','Thrips tabaci','L',.5,.5,'','',18,'#8e24aa'],['Fitoplasus','Scirtothrips dorsalis','L',.4,.5,'','',18,'#8e24aa'],
@@ -78,7 +79,7 @@ S.pk.push(mkPk({id:'Kdemo1',sec:'O3E1',tp:'FITO',ini:add(M0,0),fin:add(M0,2),moj
  prods:['CAP Ajo','Fitoplasus','Botamisol'].map((n,k)=>{const p=S.prod.find(x=>x.id==n);return{id:'Qd'+k,pid:p.id,nombre:p.nombre,obj:p.obj,reg:true,d0:p.dosis,d:p.dosis,u:p.u,est:'ACTIVO',obs:''}})}));
 const log=(tipo,it,x={})=>{const e=Object.assign({f:new Date().toLocaleString(),tipo,sec:it.sec,prod:it.pk?'PQ-'+it.cod+' · '+it.lbl:it.nombre,usr:CFG.nombre||'usuario'},x);S.hist.unshift(e);sv('historial',e)};
 const col=n=>(S.prod.find(p=>p.id==n)||{color:'#9e9e9e'}).color;
-const weekItems=()=>{const m=monday(S.y,S.w),e=add(m,5);return all().filter(i=>(S.f=='TODO'?i.est!='ELIMINADO':i.est=='ACTIVO')&&(S.tp=='TODAS'||(i.tp||'FITO')==S.tp)&&i.ini<=e&&i.fin>=m)};
+const weekItems=()=>{const m=monday(S.y,S.w),e=add(m,5);return all().filter(i=>(S.f=='TODO'?i.est!='ELIMINADO':i.est=='ACTIVO')&&tpOk(i.tp)&&i.ini<=e&&i.fin>=m)};
 
 /* ===== Navegación ===== */
 const TABS=[['dash','📊 Dashboard'],['gantt','📅 Gantt semanal'],['gen','🗓 Gantt general'],['prog','🧪 Programación'],['maes','📦 Maestro de productos'],['sect','🏢 Sectores'],['hist','🕘 Historial'],['conf','⚙ Configuración']];
@@ -88,7 +89,7 @@ function rr(){({dash:vDash,gantt:vGantt,gen:vGen,prog:vProg,maes:vMaes,sect:vSec
 const V=h=>$('#v').innerHTML=h;
 const weekBar=()=>`<div class="bar"><button class="b" onclick="wk(-1)">◀</button><b>Semana</b><input type="number" id="sw" value="${S.w}" min="1" max="53" style="width:64px" onchange="S.w=+this.value;go(S.tab)">
  <input type="number" id="sy" value="${S.y}" style="width:80px" onchange="S.y=+this.value;go(S.tab)"><button class="b" onclick="wk(1)">▶</button><button class="b" onclick="wk(0)">Hoy</button>
- <select onchange="S.f=this.value;go(S.tab)"><option value="PROG" ${S.f=='PROG'?'selected':''}>Programado</option><option value="TODO" ${S.f=='TODO'?'selected':''}>Todo (incl. reprogramados)</option></select> <select onchange="S.tp=this.value;go(S.tab)">${['TODAS',...Object.keys(TP)].map(x=>`<option value="${x}" ${S.tp==x?'selected':''}>${x=='TODAS'?'Todas las actividades':x}</option>`).join('')}</select> <span>${monday(S.y,S.w)} → ${add(monday(S.y,S.w),5)}</span></div>`;
+ <select onchange="S.f=this.value;go(S.tab)"><option value="PROG" ${S.f=='PROG'?'selected':''}>Programado</option><option value="TODO" ${S.f=='TODO'?'selected':''}>Todo (incl. reprogramados)</option></select> ${tpBtn()} <span>${monday(S.y,S.w)} → ${add(monday(S.y,S.w),5)}</span></div>`;
 function wk(n){if(!n){[S.y,S.w]=isoWeek(new Date())}else{const m=add(monday(S.y,S.w),7*n);[S.y,S.w]=isoWeek(new Date(m+'T12:00:00'))}go(S.tab)}
 
 /* ===== Dashboard ===== */
@@ -159,7 +160,7 @@ function addOk(sec){if($('#tp').value=='PODA')return addPoda(sec);const n=$('#q'
 /* ===== Ficha técnica + calculadora + reprogramar ===== */
 const MOT=['Decisión de reunión','Cambio climático/lluvia','Falta de stock','Plaga/enfermedad detectada','Ajuste de dosis','Otro'];
 const TP={FITO:'#1e88e5',HERBICIDA:'#8e24aa',AZUFRADO:'#f9a825',OIDIUM:'#00acc1',PODA:'#6d4c41'};
-const tpOpts=()=>Object.keys(TP).map(x=>`<option ${S.tp==x?'selected':''}>${x}</option>`).join('');
+const tpOpts=()=>Object.keys(TP).map(x=>`<option ${S.tpSel.length==1&&S.tpSel[0]==x?'selected':''}>${x}</option>`).join('');
 const hoy=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const exOf=i=>S.ex.filter(x=>x.did==i.id);
 function tpChg(){const po=$('#tp').value=='PODA',s=S.sec.find(x=>x.id==S.asec);$('#qbox').style.display=po?'none':'';F.a=null;S.lq=null;
@@ -181,10 +182,23 @@ function exDel(eid,id){const e=S.ex.find(x=>x.id==eid);if(!e||!confirm('¿Quitar
 /* ===== Paquetes de aplicación ===== */
 const all=()=>S.it.concat(S.pk),getById=id=>S.it.find(x=>x.id==id)||S.pk.find(x=>x.id==id);
 const progColor=n=>({FITO:'#1e88e5',HERBICIDA:'#8e24aa',AZUFRADO:'#f9a825',OIDIUM:'#00acc1',PODA:'#6d4c41'})[n]||HEX([...n].reduce((a,c)=>a+c.charCodeAt(0)*31,7)%360,.45,.7);
-const tpc=n=>TP[n]||'#607d8b';
-function loadProgs(str){const l=String(str||'').split(',').map(s=>s.trim().toUpperCase()).filter(Boolean);Object.keys(TP).forEach(k=>delete TP[k]);(l.length?l:['FITO','HERBICIDA','AZUFRADO','OIDIUM','PODA']).forEach(n=>TP[n]=progColor(n))}
+const actColor=a=>/^#[0-9a-f]{6}$/i.test(a.color||'')?a.color:progColor(a.nombre);
+const tpc=n=>{const a=S.acts.find(x=>x.nombre==n);return TP[n]||(a?actColor(a):'#607d8b')};
+const usaProd=n=>{const a=S.acts.find(x=>x.nombre==n);return !a||a.usa!=='NO'};
+const ACT0=[['FITO','SI'],['HERBICIDA','SI'],['AZUFRADO','SI'],['OIDIUM','SI'],['PODA','NO']].map(([n,u])=>({nombre:n,color:'',usa:u,est:'ACTIVO'}));
+function loadActs(l){S.acts=(l&&l.length?l:ACT0).slice();Object.keys(TP).forEach(k=>delete TP[k]);S.acts.filter(a=>a.est!=='INACTIVO').forEach(a=>TP[a.nombre]=actColor(a))}
+// ---- filtro de actividades (selección múltiple; vacío = todas) ----
+const tpOk=t=>!S.tpSel.length||S.tpSel.includes(t||'FITO');
+function tpBtn(){const n=S.tpSel.length;return `<span style="position:relative;display:inline-block"><button class="b" onclick="tpToggle(event)">Actividades: <b>${n?S.tpSel.join(' + '):'Todas'}</b> ▾</button>
+ <div id="tpm" class="tpm" ${S.tpo?'':'hidden'} onclick="event.stopPropagation()">${Object.keys(TP).map(a=>`<label><input type="checkbox" ${S.tpSel.includes(a)?'checked':''} onchange="tpPick('${a}',this.checked)"> <span style="color:${tpc(a)}">■</span> ${a}</label>`).join('')}
+ <div><button class="b" onclick="tpAll()">Ver todas</button> <button class="b p" onclick="S.tpo=false;rr()">Listo</button></div></div></span>`}
+function tpToggle(e){e.stopPropagation();S.tpo=!S.tpo;const m=$('#tpm');if(m)m.hidden=!S.tpo}
+function tpSave(){try{localStorage.setItem('gfTp',JSON.stringify(S.tpSel))}catch(e){}}
+function tpPick(a,on){S.tpSel=Object.keys(TP).filter(k=>k==a?on:S.tpSel.includes(k));S.tpo=true;tpSave();rr()}
+function tpAll(){S.tpSel=[];S.tpo=false;tpSave();rr()}
+document.addEventListener('click',()=>{if(S.tpo){S.tpo=false;const m=$('#tpm');if(m)m.hidden=true}});
 function mkPk(o){o.pk=true;o.prods=o.prods||[];if(o.ha==='')o.ha=undefined;const d=(k,f)=>Object.defineProperty(o,k,{get:f,enumerable:false,configurable:true}),act=()=>o.prods.filter(p=>p.est=='ACTIVO').map(p=>p.nombre);
- d('reg',()=>true);d('cod',()=>String(o.id).slice(1,5).toUpperCase());d('nombre',()=>act().length?act().join(' + '):(o.tp=='PODA'?'PODA':'(sin productos)'));d('lbl',()=>o.tp+(act().length?' | '+act().join(' + '):''));return o}
+ d('reg',()=>true);d('cod',()=>String(o.id).slice(1,5).toUpperCase());d('nombre',()=>act().length?act().join(' + '):(usaProd(o.tp)?'(sin productos)':o.tp));d('lbl',()=>o.tp+(act().length?' | '+act().join(' + '):''));return o}
 function closeModal(){const m=$('#modal');if(m)m.classList.remove('open')}
 const showModal=()=>$('#modal').classList.add('open');
 function lockModal(){if(!S.ro)return;document.querySelectorAll('#mb input,#mb select').forEach(e=>e.disabled=true);document.querySelectorAll('#mb button.b:not(.hv)').forEach(e=>e.remove());const k=$('#kadd');if(k)k.remove()}
@@ -192,21 +206,21 @@ function pcalc(pk,p){const s=S.sec.find(x=>x.id==pk.sec),ha=pk.ha??s.ha,row=S.pr
  return{ha,r,pr,pa:r&&pr!=null?r.ph/1000*pr:null,tot:r&&pr!=null?r.tot/1000*pr:null}}
 const qt=s=>String(s||'').replace(/"/g,'&quot;');
 function genForm(pk,isNew){const s=S.sec.find(x=>x.id==pk.sec);
- return `<div class="mg"><div><label>Tipo de programa</label><select id="pg_tp" onchange="$('#pg_color').value=tpc(this.value)">${Object.keys(TP).map(x=>`<option ${x==pk.tp?'selected':''}>${x}</option>`).join('')}</select></div>
+ return `<div class="mg"><div><label>Tipo de programa</label><select id="pg_tp" onchange="$('#pg_color').value=tpc(this.value)">${[...new Set([...Object.keys(TP),pk.tp])].map(x=>`<option ${x==pk.tp?'selected':''}>${x}</option>`).join('')}</select></div>
  <div><label>Sector</label><input value="${pk.sec} · ${s.ha} ha" disabled></div><div><label>Fecha de inicio</label><input type="date" id="pg_ini" value="${pk.ini}"></div><div><label>Fecha de término</label><input type="date" id="pg_fin" value="${pk.fin}"></div>
  <div><label>Mojamiento general (L/ha)</label><input type="number" step="any" id="pg_moj" value="${pk.moj}"></div><div><label>Superficie (ha)</label><input type="number" step="any" id="pg_ha" value="${pk.ha??s.ha}"></div>
  <div><label>Color del paquete</label><input type="color" id="pg_color" value="${pk.color||tpc(pk.tp)}" style="padding:2px;height:34px"></div><div><label>Estado</label><input value="${isNew?'(nuevo)':'PROGRAMADO'}" disabled></div></div>
  <label>Observaciones generales</label><input id="pg_obs" value="${qt(pk.obs)}">`}
 function readGen(){const g=i=>$('#pg_'+i).value,o={tp:g('tp'),ini:g('ini'),fin:g('fin'),moj:+g('moj'),ha:+g('ha'),color:g('color'),obs:g('obs').trim()};
  if(!o.ini||!o.fin||o.fin<o.ini){alert('Revisa las fechas de inicio y término');return null}if(!(o.moj>0)){alert('El mojamiento general debe ser mayor a 0');return null}if(!(o.ha>0)){alert('La superficie debe ser mayor a 0');return null}return o}
-function newPkg(sec,di){const m=monday(S.y,S.w),tp=S.tp!='TODAS'?S.tp:Object.keys(TP)[0],d={sec,tp,ini:add(m,di),fin:add(m,di),moj:S.mojDef,color:tpc(tp),obs:''};
+function newPkg(sec,di){const m=monday(S.y,S.w),tp=S.tpSel.length==1&&TP[S.tpSel[0]]?S.tpSel[0]:Object.keys(TP)[0],d={sec,tp,ini:add(m,di),fin:add(m,di),moj:S.mojDef,color:tpc(tp),obs:''};
  $('#mb').innerHTML=`<h3 style="margin-top:0">Nuevo paquete de aplicación · ${sec}</h3><p style="color:#667;margin-top:-4px">Primero los datos generales. Después agregas los productos, que heredan fechas, mojamiento y superficie.</p>${genForm(d,true)}<p><button class="b p" onclick="pkCreate('${sec}')">Crear paquete y agregar productos →</button></p>`;showModal()}
 function pkCreate(sec){const o=readGen();if(!o)return;const pk=mkPk(Object.assign(o,{id:'K'+uid(),sec,est:'ACTIVO',prods:[]}));S.pk.push(pk);
  log('PAQUETE_CREACION',pk,{nue:pk.ini+' a '+pk.fin+' | moj '+pk.moj+' L/ha',motivo:'Nuevo paquete'});sv('guardarPaquete',pk);rr();openPkg(pk.id,{add:1})}
 function pkSaveGen(id){const pk=S.pk.find(x=>x.id==id),o=readGen();if(!o)return;const a=pk.tp+' | '+pk.ini+' a '+pk.fin+' | moj '+pk.moj+' | '+(pk.ha??'sector')+' ha';Object.assign(pk,o);
  log('PAQUETE_EDICION',pk,{ant:a,nue:pk.tp+' | '+pk.ini+' a '+pk.fin+' | moj '+pk.moj+' | '+pk.ha+' ha',motivo:'Datos generales editados'});sv('guardarPaquete',pk);rr();openPkg(id)}
 function pkDel(id){const pk=S.pk.find(x=>x.id==id);if(!confirm('¿Eliminar el paquete completo con sus productos? Quedará en el historial.'))return;pk.est='ELIMINADO';log('PAQUETE_ELIMINACION',pk,{motivo:'Paquete eliminado'});sv('guardarPaquete',pk);closeModal();rr()}
-function openPkg(id,opt={}){const pk=S.pk.find(x=>x.id==id);if(!pk)return;S.mk=id;S.klq=null;S.kcur=null;const s=S.sec.find(x=>x.id==pk.sec),ha=pk.ha??s.ha,po=pk.tp=='PODA',act=pk.prods.filter(p=>p.est=='ACTIVO');let tot=0,any=false;
+function openPkg(id,opt={}){const pk=S.pk.find(x=>x.id==id);if(!pk)return;S.mk=id;S.klq=null;S.kcur=null;const s=S.sec.find(x=>x.id==pk.sec),ha=pk.ha??s.ha,po=!usaProd(pk.tp),act=pk.prods.filter(p=>p.est=='ACTIVO');let tot=0,any=false;
  const cards=pk.prods.map((p,k)=>{if(p.est=='ELIMINADO')return'';const row=S.prod.find(x=>x.id==p.pid),c=pcalc(pk,p),on=p.est=='ACTIVO';if(on&&c.tot!=null){tot+=c.tot;any=true}
   const sub=[p.obj||'',c.r?`Dosis/cil: <b>${big(c.r.pc,c.r.u)}</b> · Dosis/ha: <b>${big(c.r.ph,c.r.u)}</b>`:'sin dosis',c.pa!=null?`USD/ha: <b>${c.pa.toFixed(2)}</b>`:''].filter(Boolean).join(' · ');
   return`<details class="pc" ${opt.open===k?'open':''}><summary><span style="color:${row?row.color:'#9e9e9e'}">●</span> <b style="${on?'':'text-decoration:line-through;opacity:.6'}">${p.nombre}</b>${on?'':' <span class="tag">REPROGRAMADO</span>'}${p.reg?'':' <span class="tag">NO REGISTRADO</span>'}<br><small style="color:#667">${sub}</small></summary>
@@ -259,7 +273,7 @@ function saveIt(id){const i=S.it.find(x=>x.id==id),po=i.tp=='PODA';if($('#ff').v
 function vGen(){const m=monday(S.y,S.w),G=S.gs,dates=[];for(let w=0;w<G;w++)for(let d=0;d<6;d++)dates.push(add(m,w*7+d));
  const n=dates.length,t0=dates[0],t1=dates[n-1],td=hoy(),stl=`grid-template-columns:repeat(${n},1fr)`,bar=(a,b)=>`left:calc(${a}*100%/${n} + 1px);width:calc(${b-a+1}*100%/${n} - 2px)`;
  const rg=(a,b)=>{let x=-1,y=-1;dates.forEach((d,k)=>{if(d>=a&&d<=b){if(x<0)x=k;y=k}});return x<0?null:[x,y]};
- const ok=i=>i.est!='ELIMINADO'&&(S.f=='TODO'||i.est=='ACTIVO')&&(S.tp=='TODAS'||(i.tp||'FITO')==S.tp)&&(S.fs=='TODOS'||i.sec==S.fs);
+ const ok=i=>i.est!='ELIMINADO'&&(S.f=='TODO'||i.est=='ACTIVO')&&tpOk(i.tp)&&(S.fs=='TODOS'||i.sec==S.fs);
  const its=all().filter(i=>ok(i)&&(rg(i.ini,i.fin)||exOf(i).some(x=>x.fecha>=t0&&x.fecha<=t1)));
  const bg=`<div class="gc bg" style="${stl}">${dates.map((d,k)=>`<i class="${k%6==5?'wk ':''}${d==td?'td':''}"></i>`).join('')}</div>`;
  const head=`<div class="g2 gh"><div class="gl">Sector / actividad</div><div><div class="gc" style="${stl}">${Array.from({length:G},(_,w)=>{const d=add(m,w*7);return`<div class="wk" style="grid-column:span 6;text-align:center">Sem ${isoWeek(new Date(d+'T12:00:00'))[1]} · ${d.slice(8)}/${d.slice(5,7)}</div>`}).join('')}</div>
@@ -376,19 +390,20 @@ function vHist(){const f=S.fh?S.hist.filter(h=>{const k=S.pk.find(x=>x.id==S.fh)
  V(`<table><tr><th>Fecha</th><th>Tipo</th><th>Sector</th><th>Producto</th><th>Anterior</th><th>Nuevo</th><th>Motivo</th><th>Usuario</th></tr>${f.map(h=>`<tr><td>${h.f}</td><td>${h.tipo}</td><td>${h.sec}</td><td>${h.prod}</td><td>${h.ant||''}</td><td>${h.nue||''}</td><td>${h.motivo||''}</td><td>${h.usr}</td></tr>`).join('')||'<tr><td colspan=8>Sin modificaciones aún</td></tr>'}</table>`)}
 function vConf(){const d=S.ro?'disabled':'';V(`<div class="box">Capacidad del cilindro (L): <input type="number" value="${S.cap}" ${d} onchange="S.cap=+this.value;cfgSave()"><br><br>
  Mojamiento por defecto (L/ha): <input type="number" value="${S.mojDef}" ${d} onchange="S.mojDef=+this.value||1000;S.prod.forEach(fin);cfgSave()">
- <p style="color:#667">Es el valor inicial al crear un paquete y el que usan los productos sin mojamiento propio.</p>
- Programas (separados por coma): <input value="${S.progs}" ${d} style="min-width:340px" onchange="S.progs=this.value.toUpperCase();loadProgs(S.progs);cfgSave();vConf()">
- <p style="color:#667">Para incorporar otro programa, agrégalo aquí (por ejemplo: <code>FITO,HERBICIDA,AZUFRADO,OIDIUM,PODA,FERTIRRIEGO</code>). Los paquetes ya creados no se pierden si quitas uno.</p><p>${hasAPI?'Conectado a Google Sheets ✓':'Modo demostración (sin Google Sheets)'}</p></div>`)}
-function cfgSave(){sv('config',{cap:S.cap,moj:S.mojDef,progs:S.progs})}
+ <p style="color:#667">Es el valor inicial al crear un paquete y el que usan los productos sin mojamiento propio.</p><hr>
+ <b>Actividades</b> <span style="color:#667">— se administran en la hoja <code>ACTIVIDADES</code> del Sheets (actividad, color, usa_productos SI/NO, estado, orden). Después de agregar una fila, recarga esta página.</span>
+ ${S.acts.map(a=>`<div style="margin:4px 0"><span style="color:${actColor(a)}">■</span> <b>${a.nombre}</b> · ${a.usa=='NO'?'sin productos':'con productos'}${a.est=='INACTIVO'?' · <i>inactiva</i>':''}</div>`).join('')}
+ <p>${hasAPI?'Conectado a Google Sheets ✓':'Modo demostración (sin Google Sheets)'}</p></div>`)}
+function cfgSave(){sv('config',{cap:S.cap,moj:S.mojDef})}
 function who(){return S.me?`<div style="margin:14px 8px 6px;font-size:12px;color:#c8e6c9">👤 <b>${S.me.nombre}</b><br>${S.ro?'Solo lectura':'Puede editar'}<br>${S.me.sectores}</div><button onclick="logout()">Cerrar sesión</button>`:''}
 function logout(){try{localStorage.removeItem('gfCFG')}catch(e){}location.reload()}
 function lockSide(){if(!S.ro)return;document.querySelectorAll('#sb input,#sb select').forEach(e=>e.disabled=true);document.querySelectorAll('#sb button.b:not(.hv)').forEach(e=>e.remove())}
 function login(msg){return new Promise(res=>{const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:#1b5e20ee;display:flex;align-items:center;justify-content:center;z-index:99';
  o.innerHTML=`<div class="box" style="width:320px"><h3>🫐 Ingreso</h3>${msg?`<p style="color:#c62828">${msg}</p>`:''}<label>Usuario</label><input id="ln" style="width:100%" autocapitalize="none" value="${CFG.usuario||''}"><br><br><label>Clave (DNI)</label><input id="lc" type="password" style="width:100%"><p><button class="b p" id="lg">Entrar</button></p></div>`;
  document.body.appendChild(o);$('#lg').onclick=()=>{const n=$('#ln').value.trim(),c=$('#lc').value;if(!n||!c)return;CFG.usuario=n;CFG.clave=c;o.remove();res()}})}
-function aplicar(x){S.sec=x.sec;S.mojDef=x.moj||1000;S.prod=x.prod.map(fin);S.it=x.it;S.pk=(x.pk||[]).map(mkPk);S.progs=x.progs||S.progs;loadProgs(S.progs);S.hist=x.hist;S.cap=x.cap;S.me=x.user;S.ex=x.ex||[];S.ro=!x.user.editar;document.body.classList.toggle('ro',S.ro);const d=$('.demo');
+function aplicar(x){S.sec=x.sec;S.mojDef=x.moj||1000;S.prod=x.prod.map(fin);S.it=x.it;S.pk=(x.pk||[]).map(mkPk);loadActs(x.acts);S.hist=x.hist;S.cap=x.cap;S.me=x.user;S.ex=x.ex||[];S.ro=!x.user.editar;document.body.classList.toggle('ro',S.ro);const d=$('.demo');
  if(S.prod.length)d.remove();else d.textContent='Maestro de productos vacío: importa tu Excel en "Maestro de productos". Las hectáreas de los sectores están en 0 hasta que las completes en "Sectores".';go('gantt')}
-async function boot(){if(!hasAPI){go('gantt');return}const d=$('.demo');d.textContent='Cargando datos de Google Sheets…';if(!CFG.clave)await login();
+async function boot(){if(!hasAPI){loadActs();go('gantt');return}const d=$('.demo');d.textContent='Cargando datos de Google Sheets…';if(!CFG.clave)await login();
  for(;;){try{const r=await call('cargar',{});
   if(r.ok){try{localStorage.setItem('gfCFG',JSON.stringify(CFG))}catch(e){}return aplicar(r.data)}
   if(r.error=='CLAVE_INVALIDA'){CFG.clave='';await login('Usuario o clave incorrectos');continue}if(r.error=='BLOQUEADO'){d.textContent='Demasiados intentos fallidos. Espera 10 minutos e inténtalo de nuevo.';return}
